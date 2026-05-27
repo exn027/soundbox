@@ -28,5 +28,38 @@ def main():
 
     pygame.quit()
 
+    # MPD verbinden
+    from mpd_client import MpdController
+    mpd = MpdController()
+    mpd.connect() 
+
+    # App State
+    current_screen = "main"
+    status = {}
+    current_song = {}
+
+    running = True
+    while running:
+        # MPD Status
+        if mpd.connected:
+            status = mpd.get_status()
+            current_song = mpd.get_current_song()
+
+        # Events
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_p:
+                    running = False
+
+        # Rendern
+        screen.fill(DARK)
+        pygame.display.flip()
+        clock.tick(FPS)
+
+    pygame.quit()    
+                
+
 if __name__ == "__main__":
     main()
