@@ -34,6 +34,8 @@ def main():
 
     # App State
     current_screen = "main"
+    menu_options = ["Dateien", "Settings"]
+    menu_index = 0
     status = {}
     current_song = {}
 
@@ -44,7 +46,7 @@ def main():
             status = mpd.get_status()
             current_song = mpd.get_current_song()
 
-        # Events
+        # Event Handler
             for event in pygame.event.get():
                     if event.type == pygame.QUIT:
                         running = False
@@ -52,10 +54,53 @@ def main():
                         if event.key == pygame.K_p:
                             running = False
 
+                        elif event.key == pygame.K_m:
+                            if current_screen == "main":
+                                current_screen = "menu"
+                                menu_index = 0
+                            elif current_screen == "menu":
+                                current_screen = "main"
+
+                        elif current_screen == "menu":
+                            if event.key == pygame.K_RIGHT:
+                                menu_index = (menu_index + 1) % len(menu_options)
+                            elif event.key == pygame.K_LEFT:
+                                menu_index = (menu_index - 1) % len(menu_options)
+                            elif event.key == pygame.K_SPACE:
+                                if menu_options[menu_index] == "Settings":
+                                    current_screen = "settings"
+                            elif event.key == pygame.K_SPACE:
+                                if menu_options[menu_index] == "Dateien":
+                                    current_screen = "filemanager"
+                                elif menu_options[menu_index] == "Settings":
+                                    current_screen = "settings"
+
+                        elif current_screen == "main":
+                            if event.key == pygame.K_SPACE:
+                                if mpd.connected:
+                                    state = status.get('state', 'stop')
+                                    if state == 'stop':
+                                        mpd.shuffle_play()
+                                    else:
+                                        mpd.toggle_play_pause()
+                            elif event.key == pygame.K_RIGHT:
+                                mpd.next_track()
+                            elif event.key == pygame.K_LEFT:
+                                mpd.prev_track()
+
         # Rendern
         if current_screen == "main":
             draw_player(screen, fonts, status, current_song)
-            
+
+        elif current_screen == "menu":
+            screen.fill(DARK)
+            title = fonts['big'].render("Menu", True, ACCENT)
+            screen.blit(title, (40, 30))
+            for i, option in enumerate(menu_options):
+                color = WHITE if i == menu_index else GRAY
+                opt = fonts['small'].render(option, True, color)
+                screen.blit(opt, (60 + i * 120, 100))
+
         pygame.display.flip()
         clock.tick(FPS)
 
