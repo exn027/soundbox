@@ -26,8 +26,6 @@ def main():
         pygame.display.flip()
         clock.tick(FPS)
 
-    pygame.quit()
-
     # MPD verbinden
     from mpd_client import MpdController
     mpd = MpdController()
@@ -46,12 +44,12 @@ def main():
             current_song = mpd.get_current_song()
 
         # Events
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_p:
-                    running = False
+            for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        running = False
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_p:
+                            running = False
 
         # Rendern
         screen.fill(DARK)
