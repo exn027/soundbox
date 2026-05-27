@@ -2,6 +2,7 @@ import pygame
 import time
 from config import *
 from ui.player import draw_bootscreen
+from ui.player import draw_player
 
 def main():
     pygame.init()
@@ -52,7 +53,9 @@ def main():
                             running = False
 
         # Rendern
-        screen.fill(DARK)
+        if current_screen == "main":
+            draw_player(screen, fonts, status, current_song)
+            
         pygame.display.flip()
         clock.tick(FPS)
 
