@@ -83,10 +83,33 @@ def main():
                                     current_screen = "settings"
                                 elif menu_options[menu_index] == "Dateien":
                                     current_screen = "filemanager"
-                           
-                                
-                                
 
+                        elif current_screen == "filemanager":
+                            if event.key == pygame.K_RIGHT:
+                                file_index = (file_index + 1) % max(len(file_entries), 1)
+                            elif event.key == pygame.K_LEFT:
+                                file_index = (file_index - 1) % max(len(file_entries), 1)
+                            elif event.key == pygame.K_SPACE:
+                                if file_entries:
+                                    entry = file_entries[file_index]
+                                    if 'file' in entry:
+                                        mpd.clear_queue()
+                                        mpd.add_file(entry['file'])
+                                        mpd.play_pos(0)
+                                        current_screen = "main"
+
+                        elif current_screen == "main":
+                            if event.key == pygame.K_SPACE:
+                                if mpd.connected:
+                                    state = status.get('state', 'stop')
+                                    if state == 'stop':
+                                        mpd.shuffle_play()
+                                    else:
+                                        mpd.toggle_play_pause()
+                            elif event.key == pygame.K_RIGHT:
+                                mpd.next_track()
+                            elif event.key == pygame.K_LEFT:
+                                mpd.prev_track()
         # Rendern
         if current_screen == "main":
             draw_player(screen, fonts, status, current_song)
