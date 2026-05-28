@@ -19,7 +19,7 @@ def draw_player(screen, fonts, status, current_song):
     state = status.get('state', 'stop')
     state_icon = "▶" if state == 'play' else ("⏸" if state == 'pause' else "■")
     top_str = f"{time_str}   {state_icon}   Vol: {vol}%"
-    top_surf = fonts['tiny'].render(top_str, True, ACCENT)
+    top_surf = fonts['icons'].render(top_str, True, ACCENT)
     screen.blit(top_surf, (10, 8))
 
     # Songname + Artist

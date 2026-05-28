@@ -3,6 +3,7 @@ import time
 from config import *
 from ui.player import draw_bootscreen
 from ui.player import draw_player
+from ui.filebrowser import draw_filemanager
 
 def main():
     pygame.init()
@@ -13,7 +14,8 @@ def main():
     fonts = {
         'big': pygame.font.SysFont("monospace", 36, bold=True),
         'small': pygame.font.SysFont("monospace", 16, bold=True),
-        'tiny': pygame.font.SysFont("monospace", 11)
+        'tiny': pygame.font.SysFont("monospace", 11),
+        'icons': pygame.font.SysFont("symbola", 12)
     }
 
     # Bootscreen
@@ -38,7 +40,17 @@ def main():
     menu_index = 0
     status = {}
     current_song = {}
+    file_entries = []
+    file_index = 0
 
+    if mpd.connected:
+        raw = mpd.list_directory("")
+        dirs = sorted([e for e in raw if 'directory' in e], key=lambda x: x['directory'].lower())
+        files = sorted([e for e in raw if 'file' in e], key=lambda x: x['file'].lower())
+        file_entries = dirs + files
+        print(f"file_entries: {file_entries}")
+
+    
     running = True
     while running:
         # MPD Status
@@ -58,7 +70,7 @@ def main():
                             if current_screen == "main":
                                 current_screen = "menu"
                                 menu_index = 0
-                            elif current_screen == "menu":
+                            else:
                                 current_screen = "main"
 
                         elif current_screen == "menu":
@@ -69,24 +81,11 @@ def main():
                             elif event.key == pygame.K_SPACE:
                                 if menu_options[menu_index] == "Settings":
                                     current_screen = "settings"
-                            elif event.key == pygame.K_SPACE:
-                                if menu_options[menu_index] == "Dateien":
+                                elif menu_options[menu_index] == "Dateien":
                                     current_screen = "filemanager"
-                                elif menu_options[menu_index] == "Settings":
-                                    current_screen = "settings"
-
-                        elif current_screen == "main":
-                            if event.key == pygame.K_SPACE:
-                                if mpd.connected:
-                                    state = status.get('state', 'stop')
-                                    if state == 'stop':
-                                        mpd.shuffle_play()
-                                    else:
-                                        mpd.toggle_play_pause()
-                            elif event.key == pygame.K_RIGHT:
-                                mpd.next_track()
-                            elif event.key == pygame.K_LEFT:
-                                mpd.prev_track()
+                           
+                                
+                                
 
         # Rendern
         if current_screen == "main":
@@ -100,6 +99,14 @@ def main():
                 color = WHITE if i == menu_index else GRAY
                 opt = fonts['small'].render(option, True, color)
                 screen.blit(opt, (60 + i * 120, 100))
+
+        elif current_screen == "filemanager":
+            draw_filemanager(screen, fonts, file_entries, file_index)
+
+        elif current_screen == "settings":
+            screen.fill(DARK)
+            title = fonts['small'].render("Settings", True, ACCENT)
+            screen.blit(title, (20, 10))
 
         pygame.display.flip()
         clock.tick(FPS)
