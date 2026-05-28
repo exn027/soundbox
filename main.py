@@ -4,6 +4,7 @@ from config import *
 from ui.player import draw_bootscreen
 from ui.player import draw_player
 from ui.filebrowser import draw_filemanager
+from ui.settings import draw_settings, handle_settings_input, DEFAULT_SETTINGS
 
 def main():
     pygame.init()
@@ -42,6 +43,9 @@ def main():
     current_song = {}
     file_entries = []
     file_index = 0
+    settings_state = dict(DEFAULT_SETTINGS)
+    settings_index = 0
+    editing_volume = False
 
     if mpd.connected:
         raw = mpd.list_directory("")
@@ -98,6 +102,13 @@ def main():
                                         mpd.play_pos(0)
                                         current_screen = "main"
 
+                        elif current_screen == "settings":
+                            settings_index, settings_state, go_back, editing_volume = handle_settings_input(
+                                event, settings_state, settings_index, editing_volume, mpd
+                            )
+                            if go_back:
+                                current_screen = "main"
+
                         elif current_screen == "main":
                             if event.key == pygame.K_SPACE:
                                 if mpd.connected:
@@ -127,9 +138,7 @@ def main():
             draw_filemanager(screen, fonts, file_entries, file_index)
 
         elif current_screen == "settings":
-            screen.fill(DARK)
-            title = fonts['small'].render("Settings", True, ACCENT)
-            screen.blit(title, (20, 10))
+            draw_settings(screen, fonts, settings_state, settings_index, editing_volume)
 
         pygame.display.flip()
         clock.tick(FPS)
