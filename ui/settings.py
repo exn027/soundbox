@@ -1,7 +1,7 @@
 import pygame
 from config import *
 
-SETTINGS_OPTIONS = ['volume', 'shuffle', 'repeat', 'single', 'themes']
+SETTINGS_OPTIONS = ['volume', 'shuffle', 'repeat', 'single', 'theme']
 
 DEFAULT_SETTINGS = {
     'volume': 80,
@@ -11,6 +11,7 @@ DEFAULT_SETTINGS = {
 }
 
 def draw_settings(screen, fonts, settings_state, settings_index, editing_volume=False):
+    from config import ACCENT, DARK, GRAY, WHITE, BLACK
     screen.fill(DARK)
 
     title = fonts['big'].render("Settings", True, ACCENT)
@@ -21,7 +22,7 @@ def draw_settings(screen, fonts, settings_state, settings_index, editing_volume=
     ("Shuffle", settings_state.get('shuffle', False)),
     ("Repeat", settings_state.get('repeat', False)),
     ("Single", settings_state.get('single', False)),
-    ("Theme", "Standard"), # Placeholder
+    ("Theme", settings_state.get('theme', 'Standard')),
     ]
 
     for i, (label, val) in enumerate(options):
@@ -45,7 +46,8 @@ def draw_settings(screen, fonts, settings_state, settings_index, editing_volume=
             screen.blit(fonts['tiny'].render(f"{vol}%", True, WHITE), (bar_x + bar_w + 8, bar_y))
 
         elif i == 4:
-            screen.blit(fonts['small'].render("Theme: Standard", True, color), (20, y))
+            theme_val = settings_state.get('theme', 'Standard')
+            screen.blit(fonts['small'].render(f"Theme: {theme_val}", True, color), (20, y))
 
         else:
             val_str = "AN" if val else "AUS"
@@ -93,7 +95,12 @@ def handle_settings_input(event, settings_state, settings_index, editing_volume=
                 settings_state['single'] = not settings_state['single']
                 if mpd and mpd.connected:
                     mpd.set_single(settings_state['single'])
-            elif option == 'themes':
-                pass # Später implementieren
+            elif option == 'theme':
+                from config import THEMES
+                theme_list = list(THEMES.keys())
+                current = settings_state.get('theme', 'Standard')
+                current_idx = theme_list.index(current) if current in theme_list else 0
+                next_idx = (current_idx + 1) % len(theme_list)
+                settings_state['theme'] = theme_list[next_idx]
 
     return settings_index, settings_state, go_back, editing_volume

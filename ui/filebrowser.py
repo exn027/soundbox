@@ -2,6 +2,7 @@ import pygame
 from config import *
 
 def draw_filemanager(screen, fonts, entries, current_index):
+    from config import ACCENT, DARK, GRAY, WHITE, BLACK
     screen.fill(DARK)
     title = fonts['small'].render("Dateien", True, ACCENT)
     screen.blit(title, (10, 5))

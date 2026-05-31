@@ -32,3 +32,24 @@ MPD_PORT = 6600
 
 # Pfade
 MUSIC_DIR = "/home/eren/Music"
+
+# Themes
+THEMES = {
+    'Standard': {
+        'ACCENT': (135, 206, 235),
+        'DARK': (15, 15, 15),
+        'GRAY': (50, 50, 50),
+    },
+    'Karmesin': {
+        'ACCENT': (180, 30, 45),
+        'DARK': (10, 5, 5),
+        'GRAY': (60, 30, 30),
+    },
+    'Lila': {
+        'ACCENT': (100, 50, 160),
+        'DARK': (8, 5, 15),
+        'GRAY': (45, 35, 60),
+    },
+}
+
+CURRENT_THEME = 'Standard'

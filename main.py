@@ -6,6 +6,14 @@ from ui.player import draw_player
 from ui.filebrowser import draw_filemanager
 from ui.settings import draw_settings, handle_settings_input, DEFAULT_SETTINGS
 
+def apply_theme(theme_name):
+        from config import THEMES, ACCENT, DARK, GRAY
+        import config
+        theme = THEMES.get(theme_name, THEMES['Standard'])
+        config.ACCENT = theme['ACCENT']
+        config.DARK = theme['DARK']
+        config.GRAY = theme['GRAY']
+
 def main():
     pygame.init()
     pygame.key.set_repeat(350,100)
@@ -34,6 +42,7 @@ def main():
     # MPD verbinden
     from mpd_client import MpdController
     mpd = MpdController()
+    
     mpd.connect() 
 
     # App State
@@ -56,7 +65,6 @@ def main():
         file_entries = dirs + files
         print(f"file_entries: {file_entries}")
 
-    
     running = True
     while running:
         # MPD Status
@@ -120,8 +128,7 @@ def main():
 
                         elif current_screen == "settings":
                             settings_index, settings_state, go_back, editing_volume = handle_settings_input(
-                                event, settings_state, settings_index, editing_volume, mpd
-                            )
+                                event, settings_state, settings_index, editing_volume, mpd)
                             if go_back:
                                 current_screen = "main"
 
@@ -142,6 +149,7 @@ def main():
             draw_player(screen, fonts, status, current_song)
 
         elif current_screen == "menu":
+            from config import ACCENT, DARK, GRAY, WHITE, BLACK
             screen.fill(DARK)
             title = fonts['big'].render("Menu", True, ACCENT)
             screen.blit(title, (40, 30))
@@ -156,6 +164,7 @@ def main():
         elif current_screen == "settings":
             draw_settings(screen, fonts, settings_state, settings_index, editing_volume)
 
+        apply_theme(settings_state.get('theme', 'Standard'))
         pygame.display.flip()
         clock.tick(FPS)
 

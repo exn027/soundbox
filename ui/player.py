@@ -2,6 +2,7 @@ import pygame
 from config import *
 
 def draw_bootscreen(screen, font_big, font_small):
+    from config import ACCENT, DARK, GRAY, WHITE, BLACK
     screen.fill(DARK)
     title = font_big.render("Soundbox", True, ACCENT)
     title_rect = title.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 20))
@@ -11,6 +12,7 @@ def draw_bootscreen(screen, font_big, font_small):
     screen.blit(subtitle, subtitle_rect)
 
 def draw_player(screen, fonts, status, current_song):
+    from config import ACCENT, DARK, GRAY, WHITE, BLACK
     screen.fill(DARK)
    
     # Uhrzeit + Status oben
