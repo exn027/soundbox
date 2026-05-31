@@ -8,6 +8,7 @@ from ui.settings import draw_settings, handle_settings_input, DEFAULT_SETTINGS
 
 def main():
     pygame.init()
+    pygame.key.set_repeat(350,100)
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     pygame.display.set_caption("Soundbox")
     clock = pygame.time.Clock()
@@ -46,6 +47,7 @@ def main():
     settings_state = dict(DEFAULT_SETTINGS)
     settings_index = 0
     editing_volume = False
+    file_history = []
 
     if mpd.connected:
         raw = mpd.list_directory("")
@@ -71,7 +73,14 @@ def main():
                             running = False
 
                         elif event.key == pygame.K_m:
-                            if current_screen == "main":
+                            if current_screen == "filemanager":
+                                if file_history:
+                                    prev_entries, prev_index = file_history.pop()
+                                    file_entries[:] = prev_entries
+                                    file_index = prev_index
+                                else:
+                                    current_screen = "menu"
+                            elif current_screen == "main":
                                 current_screen = "menu"
                                 menu_index = 0
                             else:
@@ -96,11 +105,18 @@ def main():
                             elif event.key == pygame.K_SPACE:
                                 if file_entries:
                                     entry = file_entries[file_index]
-                                    if 'file' in entry:
-                                        mpd.clear_queue()
-                                        mpd.add_file(entry['file'])
-                                        mpd.play_pos(0)
-                                        current_screen = "main"
+                                if 'directory' in entry:
+                                    raw = mpd.list_directory(entry['directory'])
+                                    dirs = sorted([e for e in raw if 'directory' in e], key=lambda x: x['directory'].lower())
+                                    files = sorted([e for e in raw if 'file' in e], key=lambda x: x['file'].lower())
+                                    file_history.append((list(file_entries), file_index))
+                                    file_entries[:] = dirs + files
+                                    file_index = 0
+                                elif 'file' in entry:
+                                    mpd.clear_queue()
+                                    mpd.add_file(entry['file'])
+                                    mpd.play_pos(0)
+                                    current_screen = "main"   
 
                         elif current_screen == "settings":
                             settings_index, settings_state, go_back, editing_volume = handle_settings_input(
